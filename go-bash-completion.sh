@@ -5,7 +5,7 @@ _go()
     local IFS=$' \t\n' words
     local hcmd=$( echo ${COMP_LINE% *} | sed -En 's/ +-.*$//; s/^'"$cmd"' (help)?/'"$cmd"' help /; p' );
     local hcmd2=$( echo ${COMP_LINE% *} | sed -En 's/^'"$cmd"' tool -n /'"$cmd"' tool /; s/ -.*$//; s/$/ --help/; p' );
-    local sed_cmd='sed -En '\''/^((The )?[Cc]ommands are:|Registered analyzers:)$/{ n; :X n; s/^[[:blank:]]*([^[:blank:]]+).*/\1/p; tX }'\'
+    local sed_cmd='sed -En '\''/^((The )?[Cc]ommands are:|Registered analyzers:)$/{ n; :X n; s/^\t([^[:blank:]]+).*/\1/p; tX }'\'
     local sed_opt
     read -rd '' sed_opt <<\@
     sed -En -e '1bZ' -e 's/^[[:blank:]]+(-[[:alnum:]_-]+).*/\1/; TX; p; b' \
@@ -21,7 +21,7 @@ _go()
         else
             words=$( eval "$hcmd |& $sed_opt" )
             case ${COMP_WORDS[1]} in
-                clean | get | install | list | run | test | vet)
+                clean | get | install | list | run | test | vet | fix | generate)
                 words=$words$'\n'$( eval "$cmd help build |& $sed_opt" ) ;;
             esac
         fi
@@ -30,6 +30,8 @@ _go()
             words=$( eval "$cmd help |& $sed_cmd" )$' help'
         elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == help ]]; then
             words=$( $cmd help | sed -En '/^The commands are:$/,${ s/^\t([^[:blank:]]+).*/\1/p }' )
+        elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == telemetry ]]; then
+            words=$'off\nlocal\non'
         else
             if [[ ${COMP_WORDS[1]} == tool ]]; then
                 if [[ $COMP_CWORD -eq 2 || ($COMP_CWORD -eq 3 && $prev == "-n") ]]; then
