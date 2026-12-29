@@ -28,6 +28,8 @@ _go()
     else
         if (( COMP_CWORD == 1 )); then
             words=$( eval "$cmd help |& $sed_cmd" )$' help'
+        elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == help ]]; then
+            words=$( $cmd help | sed -En '/^The commands are:$/,${ s/^\t([^[:blank:]]+).*/\1/p }' )
         else
             if [[ ${COMP_WORDS[1]} == tool ]]; then
                 if [[ $COMP_CWORD -eq 2 || ($COMP_CWORD -eq 3 && $prev == "-n") ]]; then

@@ -6,21 +6,32 @@ open new terminal and try auto completion.
 
 ```sh
 bash$ go version 
-go version go1.18.2 linux/amd64
+go version go1.27.5 linux/amd64
 
 bash$ go [tab]
-bug       doc       fmt       help      mod       tool      work      
-build     env       generate  install   run       version   
-clean     fix       get       list      test      vet 
+bug        doc        fmt        help       mod        test       vet        
+build      env        generate   install    run        tool       work       
+clean      fix        get        list       telemetry  version
+
+bash$ go help [tab]
+bug              doc              go.mod           module-auth      testfunc
+build            env              goauth           modules          tool
+buildconstraint  environment      gopath           packages         vcs
+buildjson        filetype         goproxy          private          version
+buildmode        fix              importpath       run              vet
+c                fmt              install          telemetry        work
+cache            generate         list             test             
+clean            get              mod              testflag  
 
 bash$ go mod [tab]
 download  edit      graph     init      tidy      vendor    verify    why       
 
 bash$ go build -[tab]
--a              -gccgoflags     -mod            -overlay        -trimpath
--asan           -gcflags        -modcacherw     -p              -v
--asmflags       -i              -modfile        -pkgdir         -work
--buildmode      -installsuffix  -msan           -race           -x
--buildvcs       -ldflags        -n              -tags           
--compiler       -linkshared     -o              -toolexec 
+-C              -cover          -ldflags        -o              -toolexec
+-a              -covermode      -linkshared     -overlay        -trimpath
+-asan           -coverpkg       -mod            -p              -v
+-asmflags       -gccgoflags     -modcacherw     -pgo            -work
+-buildmode      -gcflags        -modfile        -pkgdir         -x
+-buildvcs       -installsuffix  -msan           -race           
+-compiler       -json           -n              -tags 
 ```
