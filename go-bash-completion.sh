@@ -15,15 +15,20 @@ _go()
     [[ $COMP_WORDBREAKS != *","* ]] && COMP_WORDBREAKS+=","
 
     local IFS=$' \t\n' cur cur_o prev prev_o preo
-    local cmd=$1 words hcmd hcmd2 sed_cmd sed_opt help i v
+    local cmd=$1 words hcmd hcmd2 sed_cmd sed_opt help arr i v
     local comp_line2=${COMP_LINE:0:$COMP_POINT}
 
     cur=${COMP_WORDS[COMP_CWORD]} cur_o=$cur
     [[ ${comp_line2: -1} = " " || $COMP_WORDBREAKS == *"$cur"* ]] && cur=""
     prev=${COMP_WORDS[COMP_CWORD-1]} prev_o=$prev
     [[ $prev == [,=] ]] && prev=${COMP_WORDS[COMP_CWORD-2]}
-    for ((i = COMP_CWORD - 1; i > 0; i--)); do
-        [[ ${COMP_WORDS[i]} == -* ]] && { preo=${COMP_WORDS[i]}; break ;}
+    eval arr=( $comp_line2 ) 2> /dev/null
+    for (( i = ${#arr[@]} - 1; i > 0; i-- )); do
+        if [[ ${arr[i]} == -* ]]; then
+            preo=${arr[i]%%[^[:alnum:]_-]*}
+            [[ ($preo == ${comp_line2##*[ ]}) && ($preo == $cur_o) ]] && preo=""
+            break
+        fi
     done
 
     hcmd=$( echo ${comp_line2% *} | sed -En 's/ +-.*$//; s/^'"$cmd"' (help)?/'"$cmd"' help /; p' );
@@ -53,8 +58,9 @@ _go()
                 words+=$'\n'$( eval "$cmd help build |& $sed_opt" ) ;;
             esac
         fi
-    elif [[ ($cur_o == @(=|,) || $prev_o == @(=|,)) && ${comp_line2: -1} != " " ]]; then
-        if [[ $preo == -buildmode ]]; then
+    elif [[ $prev == -* || "," == @($cur_o|$prev_o) ]]; then
+        [[ $prev == -* ]] && v=$prev || v=$preo
+        if [[ $v == -buildmode ]]; then
             words=$( go help buildmode | sed -En 's/^\t-buildmode=([^[:blank:]]+).*/\1/p' )
         fi
     else
