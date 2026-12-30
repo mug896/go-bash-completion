@@ -14,7 +14,7 @@ _go()
     _init_comp_wordbreaks
     [[ $COMP_WORDBREAKS != *","* ]] && COMP_WORDBREAKS+=","
 
-    local IFS=$' \t\n' cur cur_o prev prev_o preo
+    local IFS=$' \t\n' cur cur_o prev prev_o preo opt
     local cmd=$1 words hcmd hcmd2 sed_cmd sed_opt help arr i v
     local comp_line2=${COMP_LINE:0:$COMP_POINT}
 
@@ -59,8 +59,8 @@ _go()
             esac
         fi
     elif [[ $prev == -* || "," == @($cur_o|$prev_o) ]]; then
-        [[ $prev == -* ]] && v=$prev || v=$preo
-        if [[ $v == -buildmode ]]; then
+        [[ $prev == -* ]] && opt=$prev || opt=$preo
+        if [[ $opt == -buildmode ]]; then
             words=$( go help buildmode | sed -En 's/^\t-buildmode=([^[:blank:]]+).*/\1/p' )
         fi
     else
