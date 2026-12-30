@@ -53,7 +53,7 @@ _go()
                 words+=$'\n'$( eval "$cmd help build |& $sed_opt" ) ;;
             esac
         fi
-    elif [[ $cur_o == @(=|,) || $prev_o == @(=|,) ]]; then
+    elif [[ ($cur_o == @(=|,) || $prev_o == @(=|,)) && ${comp_line2: -1} != " " ]]; then
         if [[ $preo == -buildmode ]]; then
             words=$( go help buildmode | sed -En 's/^\t-buildmode=([^[:blank:]]+).*/\1/p' )
         fi
