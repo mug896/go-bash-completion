@@ -72,12 +72,12 @@ _go()
     else
         if (( COMP_CWORD == 1 )); then
             words=$( eval "$cmd help |& $sed_cmd" )' help'
-        elif (( $COMP_CWORD == 2 )); then
-            case ${COMP_WORDS[1]} in
-                help) words=$( $cmd help | sed -En '/^The commands are:$/,${ s/^\t([^[:blank:]]+).*/\1/p }' ) ;;
-                telemetry) words=$'off\nlocal\non' ;;
-                env) words=$environ ;;
-            esac
+        elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == help ]]; then
+            words=$( $cmd help | sed -En '/^The commands are:$/,${ s/^\t([^[:blank:]]+).*/\1/p }' )
+        elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == telemetry ]]; then
+            words=$'off\nlocal\non'
+        elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == env ]]; then
+            words=$environ
         else
             if [[ ${COMP_WORDS[1]} == tool ]]; then
                 if [[ $COMP_CWORD -eq 2 || ($COMP_CWORD -eq 3 && $prev == "-n") ]]; then

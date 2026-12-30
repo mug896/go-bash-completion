@@ -23,9 +23,6 @@ c                fmt              install          telemetry        work
 cache            generate         list             test             
 clean            get              mod              testflag  
 
-bash$ go mod [tab]
-download  edit      graph     init      tidy      vendor    verify    why       
-
 bash$ go build -[tab]
 -C              -cover          -ldflags        -o              -toolexec
 -a              -covermode      -linkshared     -overlay        -trimpath
@@ -34,4 +31,15 @@ bash$ go build -[tab]
 -buildmode      -gcflags        -modfile        -pkgdir         -x
 -buildvcs       -installsuffix  -msan           -race           
 -compiler       -json           -n              -tags 
+
+bash$ go build -buildmode=[tab]
+archive    c-archive  c-shared   default    exe        pie        plugin     shared
+
+bash$ go env [tab]
+AR                     GO111MODULE            GOMOD
+CC                     GO386                  GOMODCACHE
+CGO_CFLAGS             GOAMD64                GONOPROXY
+CGO_CFLAGS_ALLOW       GOARCH                 GONOSUMDB
+CGO_CFLAGS_DISALLOW    GOARM                  GOOS
+. . .
 ```
