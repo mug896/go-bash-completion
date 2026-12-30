@@ -39,7 +39,6 @@ _go()
         -e ':X /^The -/!b; :Y s/ flag/&/; tZ; N; bY' \
         -e ':Z s/(.*)([^[:alnum:]]-[[:alnum:]_-]+)(.*)/\2\n\1/; /-[[:alnum:]_-]+\n$/{ s/[^[:alnum:]\n_-]//g; p; b}; tZ'
 @
-
     if [[ ${COMP_WORDS[1]} == "env" ]]; then
         local environ=$( go help environment | sed -En 's/^\t([A-Z_]+)/\1/; tX; b; :X s/, /\n/g; p' )
     fi
