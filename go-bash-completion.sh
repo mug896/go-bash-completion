@@ -13,21 +13,25 @@ _go()
         -e ':Z s/(.*)([^[:alnum:]]-[[:alnum:]_-]+)(.*)/\2\n\1/; /-[[:alnum:]_-]+\n$/{ s/[^[:alnum:]\n_-]//g; p; b}; tZ'
 @
     if [[ $cur == -* ]]; then
-        if [[ ${COMP_WORDS[1]} == tool && $COMP_CWORD -ge 3 ]]; then
-            hcmd2=${hcmd2%% tool vet*}$' tool vet help'
+        if [[ ${COMP_WORDS[1]} == tool ]]; then
             words=$( eval "$hcmd2 |& $sed_opt" )
-            [[ "${hcmd2%% cgo*} cgo" == "$cmd tool cgo" ]] && { words=${words/--/}
-                words=${words/-fgo-pkgpath/} words=${words/-fgo-prefix/} ;}
+            if [[ "${hcmd2%% cgo*} cgo" == "$cmd tool cgo" ]]; then 
+                words=${words/--/}
+                words=${words/-fgo-pkgpath/}
+                words=${words/-fgo-prefix/}
+            fi
         else
             words=$( eval "$hcmd |& $sed_opt" )
             case ${COMP_WORDS[1]} in
+                vet) words+=$'\n'$( eval "go tool vet help | $sed_opt" ) ;;&
+                fix) words+=$'\n'$( eval "go tool fix help | $sed_opt" ) ;;&
                 clean | get | install | list | run | test | vet | fix | generate)
-                words=$words$'\n'$( eval "$cmd help build |& $sed_opt" ) ;;
+                words+=$'\n'$( eval "$cmd help build |& $sed_opt" ) ;;
             esac
         fi
     else
         if (( COMP_CWORD == 1 )); then
-            words=$( eval "$cmd help |& $sed_cmd" )$' help'
+            words=$( eval "$cmd help |& $sed_cmd" )' help'
         elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == help ]]; then
             words=$( $cmd help | sed -En '/^The commands are:$/,${ s/^\t([^[:blank:]]+).*/\1/p }' )
         elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == telemetry ]]; then
@@ -37,8 +41,13 @@ _go()
                 if [[ $COMP_CWORD -eq 2 || ($COMP_CWORD -eq 3 && $prev == "-n") ]]; then
                     words=$( $cmd tool | sed -En 's/^([^[:blank:]]+).*/\1/p' )
                 else
-                    hcmd2=${hcmd2%% tool vet*}$' tool vet help'
-                    words=$( eval "$hcmd2 |& $sed_cmd" )
+                    if [[ ${COMP_LINE% *} =~ [\ ](vet|fix)$ ]]; then
+                        words="help"
+                    else
+                        [[ ${COMP_LINE% *} == *" vet help" ]] && hcmd2="go tool vet help"
+                        [[ ${COMP_LINE% *} == *" fix help" ]] && hcmd2="go tool fix help"
+                        words=$( eval "$hcmd2 |& $sed_cmd" )
+                    fi
                 fi
             else
                 words=$( eval "$hcmd |& $sed_cmd" )
