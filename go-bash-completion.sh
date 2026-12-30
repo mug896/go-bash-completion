@@ -1,12 +1,34 @@
+_init_comp_wordbreaks()
+{
+    if [[ $PROMPT_COMMAND =~ ^:[^\;]+\;COMP_WORDBREAKS ]]; then
+        [[ $PROMPT_COMMAND =~ ^:\ ([^;]+)\; ]]
+        [[ ${BASH_REMATCH[1]} != "${COMP_WORDS[0]}" ]] && eval "${PROMPT_COMMAND%%$'\n'*}"
+    fi
+    if ! [[ $PROMPT_COMMAND =~ ^:[^\;]+\;COMP_WORDBREAKS ]]; then
+        PROMPT_COMMAND=": ${COMP_WORDS[0]};COMP_WORDBREAKS=${COMP_WORDBREAKS@Q};\
+        "$'PROMPT_COMMAND=${PROMPT_COMMAND#*$\'\\n\'}\n'$PROMPT_COMMAND
+    fi
+}
 _go() 
 {
-    local cmd=$1 cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[COMP_CWORD-1]}
-    [[ ${COMP_LINE:COMP_POINT-1:1} = " " ]] && cur=""
-    local IFS=$' \t\n' words
-    local hcmd=$( echo ${COMP_LINE% *} | sed -En 's/ +-.*$//; s/^'"$cmd"' (help)?/'"$cmd"' help /; p' );
-    local hcmd2=$( echo ${COMP_LINE% *} | sed -En 's/^'"$cmd"' tool -n /'"$cmd"' tool /; s/ -.*$//; s/$/ --help/; p' );
-    local sed_cmd='sed -En '\''/^((The )?[Cc]ommands are:|Registered analyzers:)$/{ n; :X n; s/^[[:blank:]]*([^[:blank:]]+).*/\1/p; tX }'\'
-    local sed_opt
+    _init_comp_wordbreaks
+    [[ $COMP_WORDBREAKS != *","* ]] && COMP_WORDBREAKS+=","
+
+    local IFS=$' \t\n' cur cur_o prev prev_o preo
+    local cmd=$1 words hcmd hcmd2 sed_cmd sed_opt help i v
+    local comp_line2=${COMP_LINE:0:$COMP_POINT}
+
+    cur=${COMP_WORDS[COMP_CWORD]} cur_o=$cur
+    [[ ${comp_line2: -1} = " " || $COMP_WORDBREAKS == *"$cur"* ]] && cur=""
+    prev=${COMP_WORDS[COMP_CWORD-1]} prev_o=$prev
+    [[ $prev == [,=] ]] && prev=${COMP_WORDS[COMP_CWORD-2]}
+    for ((i = COMP_CWORD - 1; i > 0; i--)); do
+        [[ ${COMP_WORDS[i]} == -* ]] && { preo=${COMP_WORDS[i]}; break ;}
+    done
+
+    hcmd=$( echo ${comp_line2% *} | sed -En 's/ +-.*$//; s/^'"$cmd"' (help)?/'"$cmd"' help /; p' );
+    hcmd2=$( echo ${comp_line2% *} | sed -En 's/^'"$cmd"' tool -n /'"$cmd"' tool /; s/ -.*$//; s/$/ --help/; p' );
+    sed_cmd='sed -En '\''/^((The )?[Cc]ommands are:|Registered analyzers:)$/{ n; :X n; s/^[[:blank:]]*([^[:blank:]]+).*/\1/p; tX }'\'
     read -rd '' sed_opt <<\@
     sed -En -e '1bZ' -e 's/^[[:blank:]]+(-[[:alnum:]_-]+).*/\1/; TX; p; b' \
         -e ':X /^The -/!b; :Y s/ flag/&/; tZ; N; bY' \
@@ -31,6 +53,10 @@ _go()
                 words+=$'\n'$( eval "$cmd help build |& $sed_opt" ) ;;
             esac
         fi
+    elif [[ $cur_o == @(=|,) || $prev_o == @(=|,) ]]; then
+        if [[ $preo == -buildmode ]]; then
+            words=$( go help buildmode | sed -En 's/^\t-buildmode=([^[:blank:]]+).*/\1/p' )
+        fi
     else
         if (( COMP_CWORD == 1 )); then
             words=$( eval "$cmd help |& $sed_cmd" )' help'
@@ -43,11 +69,11 @@ _go()
                 if [[ $COMP_CWORD -eq 2 || ($COMP_CWORD -eq 3 && $prev == "-n") ]]; then
                     words=$( $cmd tool | sed -En 's/^([^[:blank:]]+).*/\1/p' )
                 else
-                    if [[ ${COMP_LINE% *} =~ [\ ](vet|fix)$ ]]; then
+                    if [[ ${comp_line2% *} =~ [\ ](vet|fix)$ ]]; then
                         words="help"
                     else
-                        [[ ${COMP_LINE% *} == *" vet help" ]] && hcmd2="go tool vet help"
-                        [[ ${COMP_LINE% *} == *" fix help" ]] && hcmd2="go tool fix help"
+                        [[ ${comp_line2% *} == *" vet help" ]] && hcmd2="go tool vet help"
+                        [[ ${comp_line2% *} == *" fix help" ]] && hcmd2="go tool fix help"
                         words=$( eval "$hcmd2 |& $sed_cmd" )
                     fi
                 fi
