@@ -16,6 +16,7 @@ _go()
 
     local IFS=$' \t\n' cur cur_o prev prev_o preo opt
     local cmd=$1 words hcmd hcmd2 sed_cmd sed_opt help arr i v
+    local cmd2=${COMP_WORDS[1]}
     local comp_line2=${COMP_LINE:0:$COMP_POINT}
 
     cur=${COMP_WORDS[COMP_CWORD]} cur_o=$cur
@@ -39,12 +40,12 @@ _go()
         -e ':X /^The -/!b; :Y s/ flag/&/; tZ; N; bY' \
         -e ':Z s/(.*)([^[:alnum:]]-[[:alnum:]_-]+)(.*)/\2\n\1/; /-[[:alnum:]_-]+\n$/{ s/[^[:alnum:]\n_-]//g; p; b}; tZ'
 @
-    if [[ ${COMP_WORDS[1]} == "env" ]]; then
+    if [[ $cmd2 == "env" ]]; then
         local environ=$( go help environment | sed -En 's/^\t([A-Z_]+)/\1/; tX; b; :X s/, /\n/g; p' )
     fi
 
     if [[ $cur == -* ]]; then
-        if [[ ${COMP_WORDS[1]} == tool ]]; then
+        if [[ $cmd2 == tool ]]; then
             words=$( eval "$hcmd2 |& $sed_opt" )
             if [[ "${hcmd2%% cgo*} cgo" == "$cmd tool cgo" ]]; then 
                 words=${words/--/}
@@ -53,7 +54,7 @@ _go()
             fi
         else
             words=$( eval "$hcmd |& $sed_opt" )
-            case ${COMP_WORDS[1]} in
+            case $cmd2 in
                 vet) words+=$'\n'$( eval "go tool vet help | $sed_opt" ) ;;&
                 fix) words+=$'\n'$( eval "go tool fix help | $sed_opt" ) ;;&
                 test) words+=$'\n'$( go help testflag | sed -En 's/^\t(-[^[:blank:]]+).*/\1/p') ;;&
@@ -65,20 +66,20 @@ _go()
         [[ $prev == -* ]] && opt=$prev || opt=$preo
         if [[ $opt == -buildmode ]]; then
             words=$( go help buildmode | sed -En 's/^\t-buildmode=([^[:blank:]]+).*/\1/p' )
-        elif [[ $opt == "-w" && ${COMP_WORDS[1]} == env ]]; then
+        elif [[ $opt == "-w" && $cmd2 == env ]]; then
             words=$environ
         fi
     else
         if (( COMP_CWORD == 1 )); then
             words=$( eval "$cmd help |& $sed_cmd" )' help'
-        elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == help ]]; then
+        elif [[ $COMP_CWORD == 2 && $cmd2 == help ]]; then
             words=$( $cmd help | sed -En '/^The commands are:$/,${ s/^\t([^[:blank:]]+).*/\1/p }' )
-        elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == telemetry ]]; then
+        elif [[ $COMP_CWORD == 2 && $cmd2 == telemetry ]]; then
             words=$'off\nlocal\non'
-        elif [[ $COMP_CWORD == 2 && ${COMP_WORDS[1]} == env ]]; then
+        elif [[ $COMP_CWORD == 2 && $cmd2 == env ]]; then
             words=$environ
         else
-            if [[ ${COMP_WORDS[1]} == tool ]]; then
+            if [[ $cmd2 == tool ]]; then
                 if [[ $COMP_CWORD -eq 2 || ($COMP_CWORD -eq 3 && $prev == "-n") ]]; then
                     words=$( $cmd tool | sed -En 's/^([^[:blank:]]+).*/\1/p' )
                 else
