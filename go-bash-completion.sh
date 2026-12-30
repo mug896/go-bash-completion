@@ -5,7 +5,7 @@ _go()
     local IFS=$' \t\n' words
     local hcmd=$( echo ${COMP_LINE% *} | sed -En 's/ +-.*$//; s/^'"$cmd"' (help)?/'"$cmd"' help /; p' );
     local hcmd2=$( echo ${COMP_LINE% *} | sed -En 's/^'"$cmd"' tool -n /'"$cmd"' tool /; s/ -.*$//; s/$/ --help/; p' );
-    local sed_cmd='sed -En '\''/^((The )?[Cc]ommands are:|Registered analyzers:)$/{ n; :X n; s/^\t([^[:blank:]]+).*/\1/p; tX }'\'
+    local sed_cmd='sed -En '\''/^((The )?[Cc]ommands are:|Registered analyzers:)$/{ n; :X n; s/^[[:blank:]]*([^[:blank:]]+).*/\1/p; tX }'\'
     local sed_opt
     read -rd '' sed_opt <<\@
     sed -En -e '1bZ' -e 's/^[[:blank:]]+(-[[:alnum:]_-]+).*/\1/; TX; p; b' \
