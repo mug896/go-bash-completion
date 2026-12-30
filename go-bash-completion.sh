@@ -35,7 +35,7 @@ _go()
         else
             if [[ ${COMP_WORDS[1]} == tool ]]; then
                 if [[ $COMP_CWORD -eq 2 || ($COMP_CWORD -eq 3 && $prev == "-n") ]]; then
-                    words=$( $cmd tool )
+                    words=$( $cmd tool | sed -En 's/^([^[:blank:]]+).*/\1/p' )
                 else
                     hcmd2=${hcmd2%% tool vet*}$' tool vet help'
                     words=$( eval "$hcmd2 |& $sed_cmd" )
