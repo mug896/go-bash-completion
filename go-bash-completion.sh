@@ -25,6 +25,8 @@ _go()
             case ${COMP_WORDS[1]} in
                 vet) words+=$'\n'$( eval "go tool vet help | $sed_opt" ) ;;&
                 fix) words+=$'\n'$( eval "go tool fix help | $sed_opt" ) ;;&
+                test) words+=$'\n'$( go help testflag | sed -En 's/^\t(-[^[:blank:]]+).*/\1/p') ;;&
+
                 clean | get | install | list | run | test | vet | fix | generate)
                 words+=$'\n'$( eval "$cmd help build |& $sed_opt" ) ;;
             esac
