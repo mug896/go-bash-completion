@@ -23,13 +23,8 @@ _go()
     [[ ${comp_line2: -1} = " " || $COMP_WORDBREAKS == *"$cur"* ]] && cur=""
     prev=${COMP_WORDS[COMP_CWORD-1]} prev_o=$prev
     [[ $prev == [,=] ]] && prev=${COMP_WORDS[COMP_CWORD-2]}
-    eval arr=( $comp_line2 ) 2> /dev/null
-    for (( i = ${#arr[@]} - 1; i > 0; i-- )); do
-        if [[ ${arr[i]} == -* ]]; then
-            preo=${arr[i]%%[^[:alnum:]_-]*}
-            [[ ($preo == ${comp_line2##*[ ]}) && ($preo == $cur_o) ]] && preo=""
-            break
-        fi
+    for ((i = COMP_CWORD - 1; i > 0; i--)); do
+        [[ ${COMP_WORDS[i]} == -* ]] && { preo=${COMP_WORDS[i]}; break ;}
     done
 
     hcmd=$( echo ${comp_line2% *} | sed -En 's/ +-.*$//; s/^'"$cmd"' (help)?/'"$cmd"' help /; p' );
@@ -62,13 +57,6 @@ _go()
                     words+=$'\n'$( eval "$cmd help build |& $sed_opt" ) ;;
             esac
         fi
-    elif [[ $prev == -* || "," == @($cur_o|$prev_o) ]]; then
-        [[ $prev == -* ]] && opt=$prev || opt=$preo
-        if [[ $opt == -buildmode ]]; then
-            words=$( go help buildmode | sed -En 's/^\t-buildmode=([^[:blank:]]+).*/\1/p' )
-        elif [[ $opt == "-w" && $cmd2 == env ]]; then
-            words=$environ
-        fi
     else
         if (( COMP_CWORD == 1 )); then
             words=$( eval "$cmd help |& $sed_cmd" )' help'
@@ -94,6 +82,14 @@ _go()
             else
                 words=$( eval "$hcmd |& $sed_cmd" )
             fi
+        fi
+    fi
+    if [[ $prev == -* || "," == @($cur_o|$prev_o) ]]; then
+        [[ $prev == -* ]] && opt=$prev || opt=$preo
+        if [[ $opt == -buildmode ]]; then
+            words=$( go help buildmode | sed -En 's/^\t-buildmode=([^[:blank:]]+).*/\1/p' )
+        elif [[ $opt == "-w" && $cmd2 == env ]]; then
+            words=$environ
         fi
     fi
     COMPREPLY=( $(compgen -W "$words" -- "$cur") )
