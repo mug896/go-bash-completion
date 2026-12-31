@@ -1,9 +1,7 @@
 ## Go Bash Completion
 
-This script dynamically generates completion values based on the help output of the go command.
-
-Copy contents of `go-bash-completion.sh` file to `~/.bash_completion`.  
-open new terminal and try auto completion.
+This script dynamically generates completion values based on 
+the help output of the `go` command.
 
 
 ```sh
